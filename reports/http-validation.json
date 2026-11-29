@@ -1,0 +1,33 @@
+{
+  "recorded_utc": "2026-11-29T05:10:20.030201+00:00",
+  "checks": {
+    "valid_real_search": true,
+    "response_security_headers": true,
+    "filtered_all_methods_do_not_leak": true,
+    "empty_filter_is_not_perfect_recall": true,
+    "unknown_field_rejected": true,
+    "unknown_query_rejected": true,
+    "invalid_language_rejected": true,
+    "boolean_k_rejected": true,
+    "fractional_k_rejected": true,
+    "zero_k_rejected": true,
+    "pool_smaller_than_k_rejected": true,
+    "oversized_pool_rejected": true,
+    "invalid_visit_budget_rejected": true,
+    "nonstring_filter_rejected": true,
+    "missing_field_rejected": true,
+    "malformed_json_rejected": true,
+    "nan_json_rejected": true,
+    "concatenated_json_rejected": true,
+    "trailing_garbage_rejected": true,
+    "duplicate_json_key_rejected": true,
+    "large_body_rejected": true,
+    "wrong_content_type_rejected": true,
+    "foreign_origin_rejected": true,
+    "foreign_host_rejected": true,
+    "file_route_not_exposed": true,
+    "unsupported_method_rejected": true,
+    "meta_is_readable": true
+  },
+  "passed": 27
+}

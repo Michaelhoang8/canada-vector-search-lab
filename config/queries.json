@@ -1,0 +1,25 @@
+{
+  "origin": "Project-authored inspection and benchmark fixtures; not observed user traffic or human relevance judgments.",
+  "queries": [
+    {"id":"energy-en","text":"oil and gas production and producing mines in Canada","language":"en"},
+    {"id":"energy-fr","text":"production de pétrole et de gaz et mines en exploitation au Canada","language":"fr"},
+    {"id":"water-en","text":"river water quality and freshwater monitoring","language":"en"},
+    {"id":"water-fr","text":"qualité de l'eau des rivières et surveillance de l'eau douce","language":"fr"},
+    {"id":"housing-en","text":"housing affordability rent and household income","language":"en"},
+    {"id":"housing-fr","text":"logement abordable loyer et revenu des ménages","language":"fr"},
+    {"id":"wildfire-en","text":"forest fires burned areas and wildfire risk","language":"en"},
+    {"id":"wildfire-fr","text":"incendies de forêt superficies brûlées et risque de feu","language":"fr"},
+    {"id":"climate-en","text":"historical temperature precipitation and climate normals","language":"en"},
+    {"id":"climate-fr","text":"température précipitations et normales climatiques historiques","language":"fr"},
+    {"id":"health-en","text":"hospital admissions and public health surveillance","language":"en"},
+    {"id":"health-fr","text":"admissions à l'hôpital et surveillance de la santé publique","language":"fr"},
+    {"id":"transport-en","text":"traffic collisions road safety and transportation networks","language":"en"},
+    {"id":"transport-fr","text":"collisions routières sécurité et réseaux de transport","language":"fr"},
+    {"id":"employment-en","text":"employment wages and labour force participation","language":"en"},
+    {"id":"employment-fr","text":"emploi salaires et participation à la population active","language":"fr"},
+    {"id":"biodiversity-en","text":"species at risk wildlife habitat and conservation areas","language":"en"},
+    {"id":"biodiversity-fr","text":"espèces en péril habitats fauniques et aires de conservation","language":"fr"},
+    {"id":"agriculture-en","text":"crop yields soil and agricultural production","language":"en"},
+    {"id":"agriculture-fr","text":"rendement des cultures sols et production agricole","language":"fr"}
+  ]
+}

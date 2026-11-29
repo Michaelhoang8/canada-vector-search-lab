@@ -1,0 +1,51 @@
+name: Verify frozen corpus and search contracts
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+      TOKENIZERS_PARALLELISM: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+      - name: Install pinned verification dependencies
+        run: |
+          python -m pip install -r requirements-dev.txt
+          python -m playwright install --with-deps chromium
+      - name: Frozen source and vector contracts (no data/model download)
+        run: |
+          python scripts/corpus.py verify
+          python -m pytest -q
+          python scripts/reference.py reconcile
+      - name: Java invariants and real E5 exact/ANN subset
+        run: mvn -B verify
+      - name: Rebuild full index and exercise publication failure/update/rollback
+        run: |
+          python scripts/run.py build
+          python scripts/run.py lifecycle
+      - name: Real HTTP and responsive browser checks
+        run: python scripts/verify_service.py
+      - name: Upload execution evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-evidence
+          path: |
+            reports/*.json
+            target/surefire-reports/
+            runtime/service-validation.log

@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Canada Vector Search Lab</title>
+    <meta
+      name="description"
+      content="Compare exact, approximate and lexical retrieval over a frozen bilingual Canadian government catalogue."
+    />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/" aria-label="Canada Vector Search Lab home"
+        ><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span
+        ><span>Canada<br /><strong>Search Lab</strong></span></a
+      >
+      <nav aria-label="Workspace">
+        <button class="tab active" data-view="compare">Compare</button
+        ><button class="tab" data-view="trials">Trials</button
+        ><button class="tab" data-view="history">Index history</button
+        ><button class="tab" data-view="source">Source</button>
+      </nav>
+      <div class="snapshot">
+        <b id="corpus-count">12,000</b><span>catalogue documents</span>
+      </div>
+    </header>
+    <main>
+      <section
+        id="compare"
+        class="view active"
+        aria-label="Retrieval comparison"
+      >
+        <div class="query-toolbar">
+          <div class="query-field">
+            <label for="query"
+              >Benchmark query <span>locally embedded · EN / FR</span></label
+            ><select id="query" aria-label="Benchmark query"></select>
+          </div>
+          <button
+            class="outline"
+            id="controls-toggle"
+            aria-expanded="false"
+            aria-controls="controls"
+          >
+            Filters & settings
+            <span class="control-symbol" aria-hidden="true">☷</span></button
+          ><button class="primary" id="run">Compare</button>
+        </div>
+        <div id="error" role="alert" hidden></div>
+        <div class="workspace">
+          <div class="comparison-main">
+            <div class="result-summary" aria-live="polite">
+              <div class="agreement">
+                <strong id="agreement">—</strong>
+                <div>
+                  <b>top-k agreement</b
+                  ><span id="agreement-detail">Exact vector reference</span>
+                </div>
+              </div>
+              <div class="summary-detail">
+                <b id="eligible">— eligible</b
+                ><span id="filter-description"
+                  >All languages · All departments</span
+                >
+              </div>
+              <button
+                id="trace-toggle"
+                class="text-button"
+                aria-expanded="false"
+                aria-controls="trace"
+              >
+                View execution trace
+              </button>
+            </div>
+            <div id="trace" hidden></div>
+            <div class="ranking-head">
+              <div>
+                <span class="method-tag">REFERENCE</span>
+                <h1>Exact vector</h1>
+                <p>Every eligible vector scored</p>
+                <b id="exact-time" class="time">—</b>
+              </div>
+              <div class="link-key" aria-hidden="true">
+                <span></span>shared<br />result
+              </div>
+              <div>
+                <span class="method-tag">COMPARE WITH</span
+                ><select id="comparison-mode" aria-label="Comparison method">
+                  <option value="approximate">Lucene HNSW</option>
+                  <option value="lexical">BM25 lexical</option>
+                </select>
+                <p id="method-description">
+                  Approximate candidates, exact rerank
+                </p>
+                <b id="ann-time" class="time">—</b>
+              </div>
+            </div>
+            <div class="rankings">
+              <ol
+                id="exact-results"
+                aria-label="Exact vector ranked results"
+              ></ol>
+              <div class="connections" aria-hidden="true">
+                <svg id="rank-lines"></svg>
+              </div>
+              <ol
+                id="other-results"
+                aria-label="Comparison ranked results"
+              ></ol>
+            </div>
+            <div class="comparison-foot">
+              <p id="comparison-note">
+                Agreement measures matching this embedding model’s exact top-k.
+                It does not measure human relevance.
+              </p>
+              <span id="generation-label"></span>
+            </div>
+          </div>
+          <aside id="controls" hidden>
+            <div class="drawer-heading">
+              <h2>Retrieval settings</h2>
+              <button id="controls-close" aria-label="Close retrieval settings">
+                ×
+              </button>
+            </div>
+            <label for="language">Document language</label
+            ><select id="language">
+              <option value="any">English + French</option>
+              <option value="en">English</option>
+              <option value="fr">French</option></select
+            ><label for="organization">Department</label
+            ><select id="organization">
+              <option value="">All departments</option></select
+            ><label for="k">Results (k)</label
+            ><select id="k">
+              <option>5</option>
+              <option selected>10</option>
+              <option>20</option></select
+            ><label for="candidates">Candidate pool target</label
+            ><select id="candidates">
+              <option>10</option>
+              <option selected>50</option>
+              <option>150</option>
+              <option>300</option>
+            </select>
+            <p class="field-note">
+              Number retained by Lucene before reranking. This is not a
+              visited-node limit.
+            </p>
+            <label for="visit-limit">Collector visit limit</label
+            ><select id="visit-limit">
+              <option value="2147483647">Lucene adaptive default</option>
+              <option value="64">64 · constrained fixture</option>
+              <option value="256">256 · constrained fixture</option>
+              <option value="1024">1,024 · constrained fixture</option>
+            </select>
+            <p class="field-note">
+              Filtered searches may fall back to an exact scan. The trace
+              records that work.
+            </p>
+            <button id="apply" class="primary">Apply & compare</button>
+            <p class="field-note last">
+              Queries are authored evaluation fixtures, not observed traffic.
+              New text can be embedded locally with the CLI.
+            </p>
+          </aside>
+        </div>
+      </section>
+      <section id="trials" class="view" aria-label="Repeated retrieval trials">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">REPEATED MEASUREMENTS</span>
+            <h1>Candidate pool / agreement</h1>
+            <p>
+              20 authored queries · three pool sizes · five warm trials per case
+            </p>
+          </div>
+          <label
+            >Filter scenario<select id="trial-scenario">
+              <option value="all">All documents</option>
+              <option value="language">Query language</option>
+              <option value="department">Language + Natural Resources</option>
+              <option value="two-documents">Two eligible documents</option>
+              <option value="empty">No eligible documents</option>
+            </select></label
+          >
+        </div>
+        <div class="trial-chart">
+          <div class="chart-heading">
+            <h2>Exact top-k agreement</h2>
+            <span>Each point is one query; line is the mean</span>
+          </div>
+          <svg
+            id="recall-chart"
+            viewBox="0 0 1000 280"
+            role="img"
+            aria-label="Agreement by candidate pool"
+          ></svg>
+          <div class="chart-legend">
+            <span class="en-key">English query</span
+            ><span class="fr-key">French query</span>
+          </div>
+        </div>
+        <div id="trial-summary" class="trial-summary"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Query</th>
+                <th>Pool</th>
+                <th>Eligible</th>
+                <th>Agreement</th>
+                <th>Median / p95</th>
+                <th>Visited vectors</th>
+                <th>Route</th>
+              </tr>
+            </thead>
+            <tbody id="trial-rows"></tbody>
+          </table>
+        </div>
+        <p class="footnote">
+          Timings exclude model inference, HTTP and artifact verification.
+          Shared host; fixed serial order; warm JVM and operating-system caches.
+          Five trials per case are descriptive, not a capacity estimate.
+        </p>
+      </section>
+      <section id="history" class="view" aria-label="Index generation history">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">ATOMIC PUBLICATION</span>
+            <h1>Index generations</h1>
+            <p>Readers hold one generation through the complete request.</p>
+          </div>
+          <span class="label-good">Source snapshot restored</span>
+        </div>
+        <div id="history-content"></div>
+      </section>
+      <section id="source" class="view" aria-label="Corpus provenance">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">FROZEN SOURCE</span>
+            <h1>Government of Canada catalogue</h1>
+            <p>Metadata only. No linked dataset files are indexed.</p>
+          </div>
+          <a
+            class="outline"
+            href="https://open.canada.ca/en/open-government-licence-canada"
+            target="_blank"
+            rel="noreferrer"
+            >Open Government Licence</a
+          >
+        </div>
+        <div id="source-content"></div>
+      </section>
+    </main>
+    <dialog id="document-dialog">
+      <div class="dialog-head">
+        <span>Source document</span
+        ><button id="dialog-close" aria-label="Close document">×</button>
+      </div>
+      <div id="document-content"></div>
+    </dialog>
+    <footer>
+      <span>Canada Vector Search Lab</span
+      ><span
+        >Contains information licensed under the Open Government Licence –
+        Canada.</span
+      >
+    </footer>
+    <script src="/app.js" defer></script>
+  </body>
+</html>

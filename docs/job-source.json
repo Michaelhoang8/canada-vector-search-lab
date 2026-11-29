@@ -1,0 +1,22 @@
+{
+  "verified_on_utc": "2026-11-29",
+  "employer": "Elastic",
+  "role": "Senior Software Developer - Vector Search - Elasticsearch",
+  "job_id": "8066493",
+  "job_url": "https://jobs.elastic.co/jobs?gh_jid=8066493",
+  "official_api_url": "https://boards-api.greenhouse.io/v1/boards/elastic/jobs/8066493?questions=true",
+  "official_board_url": "https://boards-api.greenhouse.io/v1/boards/elastic/jobs?content=true",
+  "application_url_returned_by_employer": "https://jobs.elastic.co/jobs?gh_jid=8066493&gh_jid=8066493",
+  "location": "Canada; distributed team. Province-specific employment eligibility is not established.",
+  "seniority": "Senior / Mid-Senior Level. Explicit stretch technical reference; no claim that the project meets the experience requirement.",
+  "employer_updated_at": "2026-11-20T12:49:22-05:00",
+  "verification": "Live official employer board and detail API returned the role, Canada location, complete description and 17 application-question definitions. The branded page is client-rendered; verification is primary ATS evidence, not a rendered application or aggregator listing. No application was submitted.",
+  "role_summary": "Develop vector-search internals in Java and Lucene/Elasticsearch, improve indexing and retrieval, understand vector-similarity methods such as HNSW and IVF, and resolve difficult concurrency, correctness and performance problems. The application asks about building or extending search internals rather than only consuming hosted search services.",
+  "implemented_mapping": [
+    {"responsibility": "Java search internals", "evidence": "Custom Lucene query instrumentation, exhaustive top-k oracle, score/tie/filter contracts and a separate NumPy reference."},
+    {"responsibility": "Vector retrieval and ranking", "evidence": "Unquantized HNSW, local multilingual E5 embeddings, candidate-pool experiments, adaptive filter fallback and BM25 comparison."},
+    {"responsibility": "Concurrency and reliability", "evidence": "Immutable index generations, real updateDocument/deleteDocuments operations, leased readers, process locks, optimistic activation epochs and rollback."},
+    {"responsibility": "Performance and debugging", "evidence": "Repeated warm trials, actual visited-vector counters, fresh-JVM measurements, corruption/interruption tests and retained poor-recall cases."}
+  ],
+  "not_claimed": ["Elasticsearch contribution or employer affiliation", "Production or distributed-cluster operation", "IVF implementation", "Novel ANN research", "Human relevance or business uplift", "Qualification for a senior role"]
+}
