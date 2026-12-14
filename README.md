@@ -2,7 +2,9 @@
 
 A Java/Lucene search-engine laboratory over **12,000 real bilingual Government of Canada catalogue documents**. It compares HNSW retrieval with an independently implemented exhaustive vector ranking and a BM25 lexical baseline, then makes the differences inspectable query by query.
 
-![Paired exact and approximate ranked results](docs/screenshots/comparison.png)
+![Exact vector search and Lucene HNSW side by side for the same query](docs/screenshots/readme-hero.png)
+
+<sub>[Full screen](docs/screenshots/comparison.png)</sub>
 
 The project was scoped against Elastic’s Canadian **Senior Software Developer — Vector Search — Elasticsearch** opening. That is a **stretch technical reference**, not a claim to meet the role’s seniority or to have contributed to Elasticsearch. [Verified job mapping](docs/job-source.json).
 

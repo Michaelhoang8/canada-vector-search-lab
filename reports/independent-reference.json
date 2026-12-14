@@ -1,9 +1,0 @@
-{
-  "oracle": "Independent NumPy float64 exhaustive matrix product + Python ID sort and predicate",
-  "cases_reconciled": 300,
-  "maximum_score_difference": 1.3322676295501878e-15,
-  "eligible_counts_and_denominators": "passed",
-  "strict_and_tie_aware_recall": "passed",
-  "ranked_exact_ids": "passed",
-  "benchmark_sha256": "1c6cdebee00fca39b8ae4f41e267c9f7688923a379aeef30ce1462bb7ac4b7f3"
-}

@@ -1,6 +1,0 @@
-* text=auto eol=lf
-*.gz binary
-*.f32 binary
-*.onnx binary
-*.png binary
-*.mp4 binary
