@@ -6,8 +6,6 @@ A Java/Lucene search-engine laboratory over **12,000 real bilingual Government o
 
 <sub>[Full screen](docs/screenshots/comparison.png)</sub>
 
-The project was scoped against Elastic’s Canadian **Senior Software Developer — Vector Search — Elasticsearch** opening. That is a **stretch technical reference**, not a claim to meet the role’s seniority or to have contributed to Elasticsearch. [Verified job mapping](docs/job-source.json).
-
 ## What is implemented
 
 - **Search internals:** an instrumented Lucene query records actual HNSW collector visits, early termination and adaptive exact fallback. An independent Java float64-accumulated top-k oracle checks the same eligible document set; a separate NumPy implementation reconciles the results.
@@ -16,7 +14,7 @@ The project was scoped against Elastic’s Canadian **Senior Software Developer 
 - **Index lifecycle:** immutable generations, real copy-on-write Lucene updates/deletes, validated atomic activation, optimistic epochs, process locks, rollback and leased readers that keep their original generation. Fault fixtures cannot silently replace the source snapshot.
 - **Review interface:** paired ranked lists with shared-result connectors, source document inspection, BM25 comparison, filter controls, execution traces, repeated-trial plots and a recorded activation sequence.
 
-This measures **agreement with exact embedding retrieval**, not human relevance. No production traffic, employer system, business uplift or distributed-scale claim is made.
+This measures **agreement with exact embedding retrieval**, not human relevance. No production traffic, production system, business uplift or distributed-scale claim is made.
 
 ## Measured result
 
@@ -79,9 +77,9 @@ python scripts/reference.py reconcile
 
 The Java suite covers exact/tied/filter behavior, a real 1,200-document bilingual E5 subset, observed HNSW work, forced exact fallback, invalid vectors, updates/deletes, interrupted staging/publication, concurrent stale publishers, corruption and rollback. Python checks reconstruct the retained corpus from source pages and verify vector alignment, licences, hashes and immutable application launches. Real HTTP and browser tests exercise the running service. CI uses frozen data and vectors; it does not re-download the catalogue or run a large model.
 
-[Final validation record](reports/final-validation.json) · [Architecture](docs/ARCHITECTURE.md) · [Ranking contract](docs/RANKING.md) · [Interview guide](docs/INTERVIEW.md) · [Limits](docs/LIMITS.md)
+[Final validation record](reports/final-validation.json) · [Architecture](docs/ARCHITECTURE.md) · [Ranking contract](docs/RANKING.md) · [Limits](docs/LIMITS.md)
 
-[Watch the actual automated browser walkthrough](docs/recordings/query-inspector-walkthrough.mp4). This is recorded local execution, not footage of manual work or an employer environment.
+[Watch the actual automated browser walkthrough](docs/recordings/query-inspector-walkthrough.mp4). This is recorded local execution, not footage of manual work.
 
 | Filtered execution trace | Index publication and rollback |
 | --- | --- |
