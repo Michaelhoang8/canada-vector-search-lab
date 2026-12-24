@@ -1,0 +1,35 @@
+{
+  "fixture_notice" : "Deliberate title update, deletion and interrupted publication; not a real government revision",
+  "checks" : {
+    "interruption_preserves_pointer" : true,
+    "new_reader_sees_deletion" : true,
+    "new_reader_sees_update" : true,
+    "old_reader_keeps_original" : true,
+    "old_reader_still_searches" : true,
+    "stale_epoch_rejected" : true,
+    "rollback_restores_source" : true
+  },
+  "recorded_utc" : "2026-11-29T05:04:37.394677700Z",
+  "final_pointer" : {
+    "epoch" : 3,
+    "active" : "g-1e2e0a7f-9204-469d-855f-104161a185b3",
+    "manifest_sha256" : "603f4f824bf9e45b73fcb886cffe063fe5261f6ebad49c9d17b256ab05bae8b7",
+    "previous" : "g-112fd185-bc26-47aa-9cc7-9374ee0346d1",
+    "activated_utc" : "2026-11-29T05:04:37.385944400Z",
+    "action" : "rollback",
+    "history" : [ {
+      "epoch" : 1,
+      "generation" : "g-1e2e0a7f-9204-469d-855f-104161a185b3",
+      "action" : "publish-source-snapshot"
+    }, {
+      "epoch" : 2,
+      "generation" : "g-112fd185-bc26-47aa-9cc7-9374ee0346d1",
+      "action" : "controlled-fixture"
+    }, {
+      "epoch" : 3,
+      "generation" : "g-1e2e0a7f-9204-469d-855f-104161a185b3",
+      "action" : "rollback"
+    } ]
+  },
+  "source_generation" : "g-1e2e0a7f-9204-469d-855f-104161a185b3"
+}

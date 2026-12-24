@@ -1,0 +1,9 @@
+.venv/
+.cache/
+runtime/
+target/
+__pycache__/
+.pytest_cache/
+*.tmp
+*.log
+node_modules/

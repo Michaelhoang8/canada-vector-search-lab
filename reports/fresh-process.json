@@ -1,0 +1,159 @@
+{
+  "recorded_utc": "2026-11-29T05:11:06.706956+00:00",
+  "query_id": "energy-en",
+  "k": 10,
+  "candidates": 50,
+  "scope": "Five sequential fresh JVMs; first query after full generation hash verification/open. Includes JIT startup, excludes model inference. OS disk caches remain warm; not cold-storage performance.",
+  "trials": [
+    {
+      "trial": 1,
+      "process_wall_ms": 841.8487000162713,
+      "trace": {
+        "exact_leaf_calls": 0,
+        "hnsw_visited_vectors": 727,
+        "early_terminated_collectors": 0,
+        "route": "HNSW",
+        "retained_candidates": 50,
+        "approximate_leaf_calls": 1,
+        "counter_scope": "Observed Lucene collectors and accepted-filter iterator; not total CPU instructions or unique graph nodes across leaves",
+        "exact_filter_iterator_visits": 0
+      },
+      "first_search_timing_ms": {
+        "bm25": 56.956,
+        "exact": 17.0658,
+        "lucene_plus_rerank": 45.8034
+      },
+      "vector_api_enabled": true,
+      "generation": "g-1e2e0a7f-9204-469d-855f-104161a185b3",
+      "artifact_verification_and_open_ms": 589.0256,
+      "agreement": {
+        "tie_epsilon": 1e-07,
+        "boundary_group_size": 1,
+        "strict_id_recall": 1.0,
+        "tie_aware_recall": 1.0,
+        "strict_matches": 10,
+        "boundary_cosine": 0.8480927884026339
+      }
+    },
+    {
+      "trial": 2,
+      "process_wall_ms": 803.942599974107,
+      "artifact_verification_and_open_ms": 565.9777,
+      "generation": "g-1e2e0a7f-9204-469d-855f-104161a185b3",
+      "vector_api_enabled": true,
+      "first_search_timing_ms": {
+        "exact": 14.0787,
+        "bm25": 55.3799,
+        "lucene_plus_rerank": 44.7235
+      },
+      "trace": {
+        "exact_filter_iterator_visits": 0,
+        "counter_scope": "Observed Lucene collectors and accepted-filter iterator; not total CPU instructions or unique graph nodes across leaves",
+        "approximate_leaf_calls": 1,
+        "retained_candidates": 50,
+        "route": "HNSW",
+        "early_terminated_collectors": 0,
+        "hnsw_visited_vectors": 727,
+        "exact_leaf_calls": 0
+      },
+      "agreement": {
+        "strict_matches": 10,
+        "tie_aware_recall": 1.0,
+        "strict_id_recall": 1.0,
+        "boundary_group_size": 1,
+        "tie_epsilon": 1e-07,
+        "boundary_cosine": 0.8480927884026339
+      }
+    },
+    {
+      "trial": 3,
+      "process_wall_ms": 865.5816999962553,
+      "agreement": {
+        "tie_epsilon": 1e-07,
+        "boundary_cosine": 0.8480927884026339,
+        "strict_matches": 10,
+        "tie_aware_recall": 1.0,
+        "strict_id_recall": 1.0,
+        "boundary_group_size": 1
+      },
+      "artifact_verification_and_open_ms": 594.2979,
+      "generation": "g-1e2e0a7f-9204-469d-855f-104161a185b3",
+      "vector_api_enabled": true,
+      "first_search_timing_ms": {
+        "lucene_plus_rerank": 43.9402,
+        "exact": 14.8378,
+        "bm25": 55.2987
+      },
+      "trace": {
+        "hnsw_visited_vectors": 727,
+        "exact_leaf_calls": 0,
+        "exact_filter_iterator_visits": 0,
+        "counter_scope": "Observed Lucene collectors and accepted-filter iterator; not total CPU instructions or unique graph nodes across leaves",
+        "approximate_leaf_calls": 1,
+        "retained_candidates": 50,
+        "route": "HNSW",
+        "early_terminated_collectors": 0
+      }
+    },
+    {
+      "trial": 4,
+      "process_wall_ms": 826.176000002306,
+      "generation": "g-1e2e0a7f-9204-469d-855f-104161a185b3",
+      "artifact_verification_and_open_ms": 580.7484,
+      "agreement": {
+        "strict_matches": 10,
+        "boundary_cosine": 0.8480927884026339,
+        "tie_epsilon": 1e-07,
+        "boundary_group_size": 1,
+        "strict_id_recall": 1.0,
+        "tie_aware_recall": 1.0
+      },
+      "trace": {
+        "approximate_leaf_calls": 1,
+        "counter_scope": "Observed Lucene collectors and accepted-filter iterator; not total CPU instructions or unique graph nodes across leaves",
+        "exact_filter_iterator_visits": 0,
+        "exact_leaf_calls": 0,
+        "hnsw_visited_vectors": 727,
+        "early_terminated_collectors": 0,
+        "route": "HNSW",
+        "retained_candidates": 50
+      },
+      "first_search_timing_ms": {
+        "lucene_plus_rerank": 45.7943,
+        "bm25": 54.2484,
+        "exact": 16.4044
+      },
+      "vector_api_enabled": true
+    },
+    {
+      "trial": 5,
+      "process_wall_ms": 823.4096999512985,
+      "artifact_verification_and_open_ms": 574.6266,
+      "generation": "g-1e2e0a7f-9204-469d-855f-104161a185b3",
+      "vector_api_enabled": true,
+      "first_search_timing_ms": {
+        "exact": 16.1024,
+        "bm25": 53.8181,
+        "lucene_plus_rerank": 45.6346
+      },
+      "trace": {
+        "exact_filter_iterator_visits": 0,
+        "counter_scope": "Observed Lucene collectors and accepted-filter iterator; not total CPU instructions or unique graph nodes across leaves",
+        "approximate_leaf_calls": 1,
+        "retained_candidates": 50,
+        "route": "HNSW",
+        "early_terminated_collectors": 0,
+        "hnsw_visited_vectors": 727,
+        "exact_leaf_calls": 0
+      },
+      "agreement": {
+        "strict_matches": 10,
+        "tie_aware_recall": 1.0,
+        "strict_id_recall": 1.0,
+        "boundary_group_size": 1,
+        "tie_epsilon": 1e-07,
+        "boundary_cosine": 0.8480927884026339
+      }
+    }
+  ]
+}

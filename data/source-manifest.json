@@ -1,0 +1,127 @@
+{
+  "publisher": "Government of Canada Open Government Portal",
+  "api": "https://open.canada.ca/data/en/api/3/action/package_search",
+  "retrieval_started_utc": "2026-11-29T04:29:04.499078+00:00",
+  "retrieval_finished_utc": "2026-11-29T04:30:08.088717+00:00",
+  "filter": "license_id:ca-ogl-lgo",
+  "order": "id asc",
+  "limit": 6000,
+  "matching_source_packages": 36314,
+  "selected_packages": 6000,
+  "first_id": "000183ed-8864-42f0-ae43-c4313a860720",
+  "last_id": "2b9ba857-337a-41ac-8112-af776f69fc5f",
+  "selected_ids_sha256": "18bf3f0325c934bda13b0b22f11e90d153453a0253918dbf0938cd62bd64e3b6",
+  "verification": "Two full identical selected-record passes with unchanged matching source count; not a transactional snapshot or full catalogue.",
+  "licence_url": "https://open.canada.ca/en/open-government-licence-canada",
+  "attribution": "Contains information licensed under the Open Government Licence – Canada.",
+  "pages": [
+    {
+      "start": 0,
+      "rows": 500,
+      "url": "https://open.canada.ca/data/en/api/3/action/package_search?rows=500&start=0&sort=id+asc&fq=license_id%3Aca-ogl-lgo",
+      "path": "data/source/611870ca7eb64446b5251f226bef995194ad044feda415787788c41c0aa62ecc.json.gz",
+      "raw_sha256": "611870ca7eb64446b5251f226bef995194ad044feda415787788c41c0aa62ecc",
+      "gzip_sha256": "1e7db437473957a68d9a7dbc8a4161fc92ef4ec00ea5c94d7a193dd3ae302708",
+      "records_sha256": "0f81ae4257f7ff6554016facbd1a5e083d8ba7d544f1fe9e3c65cb5a933f051f"
+    },
+    {
+      "start": 500,
+      "rows": 500,
+      "url": "https://open.canada.ca/data/en/api/3/action/package_search?rows=500&start=500&sort=id+asc&fq=license_id%3Aca-ogl-lgo",
+      "path": "data/source/f8b284bc7a09adaf32d7110db1835cd2ab7238b4b14cb5063fce77768a05d722.json.gz",
+      "raw_sha256": "f8b284bc7a09adaf32d7110db1835cd2ab7238b4b14cb5063fce77768a05d722",
+      "gzip_sha256": "9a3cfb858e20b828acb39184e51828d2106d0857ced174f8ef75a8c764be7992",
+      "records_sha256": "9f077545bf65ba73b921e8c2c6bafb52f60b45fcb4dd7e4c2ad947206ec95457"
+    },
+    {
+      "start": 1000,
+      "rows": 500,
+      "url": "https://open.canada.ca/data/en/api/3/action/package_search?rows=500&start=1000&sort=id+asc&fq=license_id%3Aca-ogl-lgo",
+      "path": "data/source/7c805383119555341a6a9df9bf8fb261a45bb2dc531611d153c16f994205f6ea.json.gz",
+      "raw_sha256": "7c805383119555341a6a9df9bf8fb261a45bb2dc531611d153c16f994205f6ea",
+      "gzip_sha256": "f3388af4a84babcaf216c838b74ab163598fc0016679f7e295dac119851f500d",
+      "records_sha256": "95e6c5b4ea087f8737528d9d362d44e3cf7f94e5781832536e0bd47231f1e52c"
+    },
+    {
+      "start": 1500,
+      "rows": 500,
+      "url": "https://open.canada.ca/data/en/api/3/action/package_search?rows=500&start=1500&sort=id+asc&fq=license_id%3Aca-ogl-lgo",
+      "path": "data/source/f4da95ea2528dfc4a2546736f5f1978e3f2c63c806c5d69499870add69e0bf1d.json.gz",
+      "raw_sha256": "f4da95ea2528dfc4a2546736f5f1978e3f2c63c806c5d69499870add69e0bf1d",
+      "gzip_sha256": "1903f52f16ec406a87eef1908c400d2b307dafdf6b3e699ccb4a13afaf8eef8e",
+      "records_sha256": "459893638ab6c92f90466fa626dbea8db0805c2eca1b0c51fd7cc2b1ea361824"
+    },
+    {
+      "start": 2000,
+      "rows": 500,
+      "url": "https://open.canada.ca/data/en/api/3/action/package_search?rows=500&start=2000&sort=id+asc&fq=license_id%3Aca-ogl-lgo",
+      "path": "data/source/70af7cdd7ebfe18cc823584fdd8d219689a6cc47f432e2d23985b2aee5b19045.json.gz",
+      "raw_sha256": "70af7cdd7ebfe18cc823584fdd8d219689a6cc47f432e2d23985b2aee5b19045",
+      "gzip_sha256": "613d584bc8788af8c1f2b7908b88ce64f273df532c6011897bc584b8621e6363",
+      "records_sha256": "525f6ee1aa2277426c7a20bbf221418194a325a95969e60a170aa2945520dfc9"
+    },
+    {
+      "start": 2500,
+      "rows": 500,
+      "url": "https://open.canada.ca/data/en/api/3/action/package_search?rows=500&start=2500&sort=id+asc&fq=license_id%3Aca-ogl-lgo",
+      "path": "data/source/a53e92fb7633ad6f7baabbbcbafcbb9169e6a760b0dc3c3b16763277b361132c.json.gz",
+      "raw_sha256": "a53e92fb7633ad6f7baabbbcbafcbb9169e6a760b0dc3c3b16763277b361132c",
+      "gzip_sha256": "3de37cf1285a2b0df1dc5be37cf166be16ed8bab19fc2d28e002185a3154b75d",
+      "records_sha256": "c09792588d7b7844e07e6e5b9de0201b192a5824352eea9611e88d5e2097693f"
+    },
+    {
+      "start": 3000,
+      "rows": 500,
+      "url": "https://open.canada.ca/data/en/api/3/action/package_search?rows=500&start=3000&sort=id+asc&fq=license_id%3Aca-ogl-lgo",
+      "path": "data/source/4f8a4f0da7ac929bfd689b013e9d35ffb0e60315a0190367d7408eb03bb143e7.json.gz",
+      "raw_sha256": "4f8a4f0da7ac929bfd689b013e9d35ffb0e60315a0190367d7408eb03bb143e7",
+      "gzip_sha256": "89e921cb0fe445597626f2b57010574e89c4446438f456ef2c0ac75631e418b4",
+      "records_sha256": "7354280a44ced5416a518d864c8a437b98ae8afc2b746b220aecb51258f3d7e0"
+    },
+    {
+      "start": 3500,
+      "rows": 500,
+      "url": "https://open.canada.ca/data/en/api/3/action/package_search?rows=500&start=3500&sort=id+asc&fq=license_id%3Aca-ogl-lgo",
+      "path": "data/source/e6427041978df628e967aa8b754efa86c871e622b3b6b9b9b2eea982c050b7b9.json.gz",
+      "raw_sha256": "e6427041978df628e967aa8b754efa86c871e622b3b6b9b9b2eea982c050b7b9",
+      "gzip_sha256": "3230cf668b3ff73ad4f5c516ba67fed0e752b5eec134c5faa318259e45f95c1f",
+      "records_sha256": "4d1877ab5d7e56ddb63e3ff3bd28a3df33d65d31247d5a205a5097d5f75e3c75"
+    },
+    {
+      "start": 4000,
+      "rows": 500,
+      "url": "https://open.canada.ca/data/en/api/3/action/package_search?rows=500&start=4000&sort=id+asc&fq=license_id%3Aca-ogl-lgo",
+      "path": "data/source/ccc22dcf42008413a9b8891f1b5b97a5622c336386eac1778fbd52910711e327.json.gz",
+      "raw_sha256": "ccc22dcf42008413a9b8891f1b5b97a5622c336386eac1778fbd52910711e327",
+      "gzip_sha256": "efe7e4b51e380177233081ff2d50100dc65f62f54736b83ffdb6567752b272c3",
+      "records_sha256": "ecd999a1cd0283ba686a179d39e4f9c5f78fcd6a7a5851b62701aee6d53388ae"
+    },
+    {
+      "start": 4500,
+      "rows": 500,
+      "url": "https://open.canada.ca/data/en/api/3/action/package_search?rows=500&start=4500&sort=id+asc&fq=license_id%3Aca-ogl-lgo",
+      "path": "data/source/e4db4168a91eee88727712b5c0bfb4d270c00bb987f97ac517930c7538906f24.json.gz",
+      "raw_sha256": "e4db4168a91eee88727712b5c0bfb4d270c00bb987f97ac517930c7538906f24",
+      "gzip_sha256": "8b8f69098b8afee6b85cfadd60d1217c3fdd5a26557f00d5fd4f3ddf50597284",
+      "records_sha256": "622a2daf92671675ad2a80314297b1c43cfdbc03831253696a9fe8f68f712fd0"
+    },
+    {
+      "start": 5000,
+      "rows": 500,
+      "url": "https://open.canada.ca/data/en/api/3/action/package_search?rows=500&start=5000&sort=id+asc&fq=license_id%3Aca-ogl-lgo",
+      "path": "data/source/a8aeb328756fb426afb91503515a32629d503dc3f9795e229d56666dc1edd7a4.json.gz",
+      "raw_sha256": "a8aeb328756fb426afb91503515a32629d503dc3f9795e229d56666dc1edd7a4",
+      "gzip_sha256": "08c8a2bf4263ef957c75ea595016bf42c95afafd9ab963667ebec3c5e63f514d",
+      "records_sha256": "0f2d27121edd52203d25d1ac0368b8252d74e6b4a8419a0fbcb46f6eccc8d6f4"
+    },
+    {
+      "start": 5500,
+      "rows": 500,
+      "url": "https://open.canada.ca/data/en/api/3/action/package_search?rows=500&start=5500&sort=id+asc&fq=license_id%3Aca-ogl-lgo",
+      "path": "data/source/c82753270f1b9e71b1767e3e7237bfae79a7da750612e6972e29a24eccd16363.json.gz",
+      "raw_sha256": "c82753270f1b9e71b1767e3e7237bfae79a7da750612e6972e29a24eccd16363",
+      "gzip_sha256": "1b137be0522c473062a4a4f083dbe2ec97770f489da35f0b2f114770434b7667",
+      "records_sha256": "274cdae3da4402401bb1dc942d77aa0e60d68efdc11a5416f76537e830dfca6f"
+    }
+  ]
+}

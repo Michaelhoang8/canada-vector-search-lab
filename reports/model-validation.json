@@ -1,0 +1,18 @@
+{
+  "recorded_utc": "2026-11-29T04:52:25.344716+00:00",
+  "backend": [
+    "CPUExecutionProvider"
+  ],
+  "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+  "checks": {
+    "prefixes_affect_encoding": true,
+    "padding_mask_preserves_embedding": true,
+    "suffix_beyond_cap_is_truncated": true,
+    "retained_first_vector_reproduces": true,
+    "dimensions_and_norms": true,
+    "unknown_prefix_rejected": true
+  },
+  "maximum_frozen_vector_difference": 0.0,
+  "padding_maximum_difference": 0.0,
+  "inference_calls": 5
+}

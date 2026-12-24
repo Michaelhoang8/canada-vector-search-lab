@@ -1,0 +1,130 @@
+{
+  "built_utc" : "2026-11-29T05:04:21.746534800Z",
+  "pointer" : {
+    "epoch" : 1,
+    "active" : "g-1e2e0a7f-9204-469d-855f-104161a185b3",
+    "manifest_sha256" : "603f4f824bf9e45b73fcb886cffe063fe5261f6ebad49c9d17b256ab05bae8b7",
+    "activated_utc" : "2026-11-29T05:04:21.743899800Z",
+    "action" : "publish-source-snapshot",
+    "history" : [ {
+      "epoch" : 1,
+      "generation" : "g-1e2e0a7f-9204-469d-855f-104161a185b3",
+      "action" : "publish-source-snapshot"
+    } ]
+  },
+  "manifest" : {
+    "id" : "g-1e2e0a7f-9204-469d-855f-104161a185b3",
+    "parent" : null,
+    "created_utc" : "2026-11-29T05:04:21.246661300Z",
+    "description" : "Frozen Government of Canada catalogue metadata; original source rows",
+    "documents" : 12000,
+    "lineage" : {
+      "source_manifest_sha256" : "0f0ab0abf6e4f8f318d4d680ed4d8757ecb6f4e9866f97598a4d93648190a335",
+      "query_vectors_sha256" : "8575efb8fca60620652fe06884219ff80a11a64b731e507ba70ba739f6984d47",
+      "revision" : "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "model" : "intfloat/multilingual-e5-small",
+      "corpus_manifest_sha256" : "7a7700509d86c03c2ec29d9772633eccb5b20580d7bc3056b6f6a877d80155e6",
+      "vector_manifest_sha256" : "0ed80547e5bc6ad813fe785eb318b8739a5a11f4ebf4a4b1b635aebccebee5ef",
+      "model_lock_sha256" : "3f4544c5ecc31a07d8e9839353a98d8cd43de7d563239af4117cf819333ddb06"
+    },
+    "index_operation" : "full build",
+    "upserts" : [ ],
+    "deletions" : [ ],
+    "dimensions" : 384,
+    "lucene" : "10.3.1",
+    "vector_format" : "Lucene99HnswVectorsFormat; unquantized float32; DOT_PRODUCT",
+    "graph" : {
+      "merged_segments" : 1,
+      "max_connections" : 16,
+      "beam_width" : 100
+    },
+    "files" : {
+      "documents.jsonl" : {
+        "bytes" : 12218502,
+        "sha256" : "e780351ab1810969ef9b8bf25cf9a3bba63c8ab417856d33c9aa59ff0024be6e"
+      },
+      "index/segments_1" : {
+        "bytes" : 155,
+        "sha256" : "2306df2266d5284b86390b6f9c827d7a6a150f065e2882835fd3d48533bcd284"
+      },
+      "index/write.lock" : {
+        "bytes" : 0,
+        "sha256" : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "index/_0.fdm" : {
+        "bytes" : 158,
+        "sha256" : "f117f234dac79c7c0838ab4466fc7cf8aeb4b8d57aa3d349873c8b69427e9bfa"
+      },
+      "index/_0.fdt" : {
+        "bytes" : 260893,
+        "sha256" : "8284965582c5ef74ff2e1ee8e1ab5808d58c31382c88c3b2e598f03f2fe6bb03"
+      },
+      "index/_0.fdx" : {
+        "bytes" : 111,
+        "sha256" : "04393d004918333a6b7d8f2d3905b2b38e2f39e64b15ebfd82225242e528acbb"
+      },
+      "index/_0.fnm" : {
+        "bytes" : 868,
+        "sha256" : "d99256c8a48c65e3c2bacb06e2d72071b3f61523fa4ea80e9a7cf01f7d21692b"
+      },
+      "index/_0.nvd" : {
+        "bytes" : 57891,
+        "sha256" : "cffa1652c2e440bcfed1bdcbba79c6cedb3adc9c704ddfa2719390e9ee5d31a0"
+      },
+      "index/_0.nvm" : {
+        "bytes" : 211,
+        "sha256" : "1220114a99f51ed9345f45c7b3013bdebfcece92829c9bef3b2c5640bad403ca"
+      },
+      "index/_0.si" : {
+        "bytes" : 611,
+        "sha256" : "35d444c91f5b56d89a53d612240f4ba6dc6aaec7af5b71db36fcd0b3e05a28db"
+      },
+      "index/_0_Lucene103_0.doc" : {
+        "bytes" : 922830,
+        "sha256" : "6592e3a7062cf62d2fa0df252ee064178034010706ad7bbd77745e8595a7e854"
+      },
+      "index/_0_Lucene103_0.pos" : {
+        "bytes" : 758656,
+        "sha256" : "af07e491987918e553919cb22c70fd3e7ed4fcfa158ae25799ddee64383a5321"
+      },
+      "index/_0_Lucene103_0.psm" : {
+        "bytes" : 112,
+        "sha256" : "25800c8848a3c50addfc91e0cf9e857d2a9a26d86a9eb611af8aedbb2b212dd1"
+      },
+      "index/_0_Lucene103_0.tim" : {
+        "bytes" : 822133,
+        "sha256" : "e0f4fdeb942f21758eb73049d985ada1b53c2f28c40543115573f925d504dd3c"
+      },
+      "index/_0_Lucene103_0.tip" : {
+        "bytes" : 8002,
+        "sha256" : "b2c8c3a31a3cfed2910550b1f5c24aa7bfc49ecb9bff82f219035d3823396a03"
+      },
+      "index/_0_Lucene103_0.tmd" : {
+        "bytes" : 382,
+        "sha256" : "e25e7ab14c040c86a3a4dc7691c11bd37735159383e5366fb15ee0891ff959cf"
+      },
+      "index/_0_Lucene99HnswVectorsFormat_0.vec" : {
+        "bytes" : 18432100,
+        "sha256" : "30813e91f9605609067018715ce864134b463e32f418d134806013211b71b603"
+      },
+      "index/_0_Lucene99HnswVectorsFormat_0.vem" : {
+        "bytes" : 982,
+        "sha256" : "d9d0a0b1221646705cff532dfb1cf38314d446d84d45df5427e04ccf2fa405fc"
+      },
+      "index/_0_Lucene99HnswVectorsFormat_0.vemf" : {
+        "bytes" : 144,
+        "sha256" : "b24eb3bcf181d5d1be689f2c802426b9dcb19437c6395ce2236f67e991f5776d"
+      },
+      "index/_0_Lucene99HnswVectorsFormat_0.vex" : {
+        "bytes" : 394211,
+        "sha256" : "72f08cc5ce61dcabeeef4788ede59868849e595f9e6583184db1dc08406defd4"
+      },
+      "vectors.f32" : {
+        "bytes" : 18432000,
+        "sha256" : "68087d730be804dd454d2cd6a934440196ad5574ce762cc1de390b741bbfd6ac"
+      }
+    }
+  },
+  "corpus_manifest_sha256" : "7a7700509d86c03c2ec29d9772633eccb5b20580d7bc3056b6f6a877d80155e6",
+  "vector_manifest_sha256" : "0ed80547e5bc6ad813fe785eb318b8739a5a11f4ebf4a4b1b635aebccebee5ef"
+}
