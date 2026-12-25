@@ -11,7 +11,13 @@ const escapeHtml = (value) =>
 const number = (value) => Number(value).toLocaleString("en-CA");
 const ms = (value) => `${Number(value).toFixed(2)} ms`;
 const percent = (value) =>
-  value == null ? "—" : `${(value * 100).toFixed(0)}%`;
+  value == null ? "none" : `${(value * 100).toFixed(0)}%`;
+const ROUTES = {
+  HNSW: "It asked around",
+  "HNSW then exact fallback": "It asked around, gave up, and checked the rest",
+  "Exact filtered scan": "There were so few that it checked them all",
+  "Empty filter": "There was nothing to look in",
+};
 let metadata, current, benchmark, lifecycle;
 let activeRequest;
 
@@ -33,7 +39,7 @@ async function compare() {
   if (activeRequest) activeRequest.abort();
   activeRequest = new AbortController();
   $("run").disabled = true;
-  $("run").textContent = "Comparing…";
+  $("run").textContent = "Searching";
   $("error").hidden = true;
   const body = {
     query_id: $("query").value,
@@ -58,7 +64,7 @@ async function compare() {
     }
   } finally {
     $("run").disabled = false;
-    $("run").textContent = "Compare";
+    $("run").textContent = "Search";
   }
 }
 
@@ -72,35 +78,40 @@ function renderComparison() {
   const overlap = left.filter((hit) => rightIds.has(hit.id)).length;
   $("agreement").textContent = current.recall_denominator
     ? `${overlap}/${current.recall_denominator}`
-    : "—";
+    : "0";
   $("agreement-detail").textContent =
     mode === "approximate"
-      ? `Tie-aware agreement ${percent(current.agreement.tie_aware_recall)}`
-      : "Shared IDs · different ranking objective";
-  $("eligible").textContent = `${number(current.eligible_documents)} eligible`;
-  const lang = { any: "English + French", en: "English", fr: "French" }[
+      ? current.recall_denominator
+        ? overlap === current.recall_denominator
+          ? "The quick way found them all"
+          : "The quick way missed some"
+        : "There was nothing to find"
+      : "Found both ways";
+  $("eligible").textContent =
+    `${number(current.eligible_documents)} pages to look in.`;
+  const lang = { any: "English and French", en: "English", fr: "French" }[
     current.filter.language
   ];
   $("filter-description").textContent =
-    `${lang} · ${current.filter.organization || "All departments"}`;
+    ` ${lang}, ${current.filter.organization || "all departments"}.`;
   $("exact-time").textContent = ms(current.timing_ms.exact);
   $("ann-time").textContent = ms(
     mode === "approximate"
       ? current.timing_ms.lucene_plus_rerank
       : current.timing_ms.bm25,
   );
+  $("other-name").textContent =
+    mode === "approximate" ? "The quick way" : "The old way";
   $("method-description").textContent =
     mode === "approximate"
-      ? `${current.candidate_pool_target} candidates · exact rerank`
-      : "Language-specific analysis · title boost 2×";
+      ? `Asks around, with ${current.candidate_pool_target} places open`
+      : "Counts the words that match";
   $("comparison-note").textContent =
     mode === "approximate"
-      ? "Agreement measures matching this embedding model’s exact top-k. It does not measure human relevance."
-      : "BM25 uses token overlap and language-specific stemming. Its scores and objective differ from vector cosine; overlap is descriptive.";
-  $("generation-label").textContent =
-    `generation ${current.generation.slice(2, 10)} · epoch ${current.epoch}`;
+      ? "“Right” here means the same pages the sure way found. That’s the closest in meaning according to a language model, and it isn’t always what a person would pick."
+      : "Matching words can’t see that two different words mean the same thing, or find a French page from an English question.";
   $("exact-results").innerHTML = left
-    .map((hit, i) => resultRow(hit, i, !rightIds.has(hit.id), "cosine"))
+    .map((hit, i) => resultRow(hit, i, !rightIds.has(hit.id), "close"))
     .join("");
   $("other-results").innerHTML = right
     .map((hit, i) =>
@@ -108,13 +119,13 @@ function renderComparison() {
         hit,
         i,
         !leftIds.has(hit.id),
-        mode === "approximate" ? "cosine" : "BM25",
+        mode === "approximate" ? "close" : "words",
       ),
     )
     .join("");
   const trace = current.trace;
   $("trace").innerHTML =
-    `<b>${escapeHtml(trace.route)}</b><div class="trace-grid"><div><span>Observed HNSW visits</span><strong>${number(trace.hnsw_visited_vectors)}</strong></div><div><span>Retained candidates</span><strong>${number(trace.retained_candidates)}</strong></div><div><span>Exact-filter iterator visits</span><strong>${number(trace.exact_filter_iterator_visits)}</strong></div><div><span>Early-terminated collectors</span><strong>${number(trace.early_terminated_collectors)}</strong></div></div><p>${escapeHtml(trace.counter_scope)}. The independent oracle scores all ${number(current.eligible_documents)} eligible vectors. Timings here exclude model inference and HTTP.</p>`;
+    `<b>${escapeHtml(ROUTES[trace.route] || trace.route)}</b><p>It asked ${number(trace.hnsw_visited_vectors)} pages on the way, and kept the best ${number(trace.retained_candidates)}.${trace.exact_filter_iterator_visits ? ` Then it checked ${number(trace.exact_filter_iterator_visits)} one by one.` : ""} The sure way checked all ${number(current.eligible_documents)}.</p>`;
   for (const element of document.querySelectorAll(".rank-row")) {
     element
       .querySelector("button")
@@ -129,12 +140,12 @@ function renderComparison() {
 
 function resultRow(hit, index, different, kind) {
   const doc = hit.document;
-  const score = kind === "cosine" ? hit.score.toFixed(4) : hit.score.toFixed(2);
+  const score = kind === "close" ? hit.score.toFixed(4) : hit.score.toFixed(2);
   const bar =
-    kind === "cosine"
+    kind === "close"
       ? Math.max(0, Math.min(100, hit.score * 100))
       : Math.min(100, hit.score * 4);
-  return `<li class="rank-row${different ? " different" : ""}" data-id="${escapeHtml(hit.id)}"><span class="rank-index">${index + 1}</span><div><button class="rank-title">${escapeHtml(doc.title)}</button><div class="rank-meta"><span class="lang">${escapeHtml(doc.language)}</span><span>${escapeHtml(doc.organization)}</span></div><div class="rank-score"><span class="score-track"><i data-width="${bar}"></i></span><span>${score} ${kind}</span></div></div></li>`;
+  return `<li class="rank-row${different ? " different" : ""}" data-id="${escapeHtml(hit.id)}"><span class="rank-index">${index + 1}</span><div><button class="rank-title">${escapeHtml(doc.title)}</button><div class="rank-meta"><span class="lang">${escapeHtml(doc.language)}</span><span>${escapeHtml(doc.organization)}</span></div><div class="rank-score"><span class="score-track"><i data-width="${bar}"></i></span><span>${score}</span></div></div></li>`;
 }
 
 function drawConnections() {
@@ -174,7 +185,7 @@ function showDocument(id) {
   ].find((row) => row.id === id);
   const doc = hit.document;
   $("document-content").innerHTML =
-    `<h2>${escapeHtml(doc.title)}</h2><div class="rank-meta"><span class="lang">${escapeHtml(doc.language)}</span><span>${escapeHtml(doc.organization)}</span></div><p>${escapeHtml(doc.description)}</p><div class="dialog-data">Publisher metadata modified: ${escapeHtml(doc.modified)}<br><span class="mono">${escapeHtml(doc.package_id)}</span><br>Document grain: package × language. The encoder sees at most 128 tokens including prefix and special tokens; this panel shows the complete source description.</div><a class="outline" target="_blank" rel="noreferrer" href="${escapeHtml(doc.url)}">Open publisher record</a>`;
+    `<h2>${escapeHtml(doc.title)}</h2><div class="rank-meta"><span class="lang">${escapeHtml(doc.language)}</span><span>${escapeHtml(doc.organization)}</span></div><p>${escapeHtml(doc.description)}</p><p>Last changed ${escapeHtml(doc.modified.slice(0, 10))}. The language model read only the first 128 tokens, title included. This is all of it.</p><a class="outline" target="_blank" rel="noreferrer" href="${escapeHtml(doc.url)}">See it on open.canada.ca</a>`;
   $("document-dialog").showModal();
 }
 
@@ -211,7 +222,7 @@ function renderTrials() {
   const parts = [];
   for (const tick of [0, 0.25, 0.5, 0.75, 1]) {
     parts.push(
-      `<line x1="75" y1="${y(tick)}" x2="940" y2="${y(tick)}" stroke="#e0e9e3"/><text x="58" y="${y(tick) + 4}" text-anchor="end" fill="#647a70" font-size="12">${tick * 100}%</text>`,
+      `<line x1="75" y1="${y(tick)}" x2="940" y2="${y(tick)}" stroke="#16213d33"/><text x="58" y="${y(tick) + 4}" text-anchor="end" fill="#16213d" font-size="16">${tick * 100}%</text>`,
     );
   }
   const means = [];
@@ -228,20 +239,20 @@ function renderTrials() {
       if (row.agreement.tie_aware_recall == null) return;
       const jitter = ((i % 10) - 4.5) * 8;
       parts.push(
-        `<circle cx="${x(pool) + jitter}" cy="${y(row.agreement.tie_aware_recall)}" r="4.5" fill="${row.query_id.endsWith("fr") ? "#b2663b" : "#087e65"}" fill-opacity=".65"><title>${escapeHtml(row.query_id)}: ${percent(row.agreement.tie_aware_recall)}</title></circle>`,
+        `<circle cx="${x(pool) + jitter}" cy="${y(row.agreement.tie_aware_recall)}" r="7" fill="${row.query_id.endsWith("fr") ? "#ff4b22" : "#2f7fc1"}" fill-opacity=".65"><title>${escapeHtml(row.query_id)}: ${percent(row.agreement.tie_aware_recall)}</title></circle>`,
       );
     });
     parts.push(
-      `<text x="${x(pool)}" y="252" text-anchor="middle" fill="#15332f" font-size="14">${pool} candidates</text>`,
+      `<text x="${x(pool)}" y="252" text-anchor="middle" fill="#16213d" font-size="17">${pool} places open</text>`,
     );
   }
   if (means.length)
     parts.push(
-      `<polyline points="${means.join(" ")}" fill="none" stroke="#15332f" stroke-width="2"/>`,
+      `<polyline points="${means.join(" ")}" fill="none" stroke="#16213d" stroke-width="2"/>`,
     );
   else
     parts.push(
-      '<text x="500" y="130" text-anchor="middle" fill="#647a70" font-size="18">No eligible documents · recall is undefined</text>',
+      '<text x="500" y="130" text-anchor="middle" fill="#16213d" font-size="18">Nothing to find, so there’s no score</text>',
     );
   $("recall-chart").innerHTML = parts.join("");
   $("trial-summary").innerHTML = pools
@@ -256,13 +267,13 @@ function renderTrials() {
       const times = group.flatMap((row) =>
         row.samples_ms.map((sample) => sample.lucene_plus_rerank),
       );
-      return `<div><span>${pool} retained candidates target</span><strong>${percent(mean)} mean agreement</strong><b>${ms(quantile(times, 0.5))} median · ${ms(quantile(times, 0.95))} p95</b></div>`;
+      return `<div><span>${pool} places open</span><strong>${percent(mean)}</strong><b>${mean == null ? "" : `found, in ${ms(quantile(times, 0.5))}`}</b></div>`;
     })
     .join("");
   $("trial-rows").innerHTML = cases
     .map((row) => {
       const times = row.samples_ms.map((sample) => sample.lucene_plus_rerank);
-      return `<tr><td><button data-query="${escapeHtml(row.query_id)}" data-pool="${row.candidate_pool_target}">${escapeHtml(row.query)}</button></td><td>${row.candidate_pool_target}</td><td>${number(row.eligible_documents)}</td><td>${percent(row.agreement.tie_aware_recall)}</td><td>${quantile(times, 0.5).toFixed(2)} / ${quantile(times, 0.95).toFixed(2)} ms</td><td>${number(row.trace.hnsw_visited_vectors)}</td><td>${escapeHtml(row.trace.route)}</td></tr>`;
+      return `<tr><td><button data-query="${escapeHtml(row.query_id)}" data-pool="${row.candidate_pool_target}">${escapeHtml(row.query)}</button></td><td>${row.candidate_pool_target}</td><td>${number(row.eligible_documents)}</td><td>${percent(row.agreement.tie_aware_recall)}</td><td>${quantile(times, 0.5).toFixed(2)} / ${quantile(times, 0.95).toFixed(2)} ms</td><td>${number(row.trace.hnsw_visited_vectors)}</td><td>${escapeHtml(ROUTES[row.trace.route] || row.trace.route)}</td></tr>`;
     })
     .join("");
   for (const button of $("trial-rows").querySelectorAll("button"))
@@ -286,39 +297,36 @@ function renderTrials() {
 
 function renderHistory() {
   const names = {
-    "publish-source-snapshot": "Source snapshot activated",
-    "controlled-fixture": "Controlled update + deletion",
-    rollback: "Source snapshot restored",
+    "publish-source-snapshot": "The first list goes live",
+    "controlled-fixture": "One page changed, one removed",
+    rollback: "Back to the first list",
   };
   const explanations = {
     "publish-source-snapshot":
-      "All source documents and vectors validated; Lucene index committed before activation.",
+      "Every page was checked before anyone could see it.",
     "controlled-fixture":
-      "One title changed and one language document removed in a deliberate test. An old reader retained the original snapshot.",
-    rollback:
-      "The prior source generation was validated and atomically reactivated. The fixture does not alter source data.",
+      "This was deliberate, to test it. Someone already searching kept seeing the old list.",
+    rollback: "The first list was checked again and swapped back in.",
   };
   const checkNames = {
-    interruption_preserves_pointer:
-      "Interrupted publication preserves active pointer",
-    new_reader_sees_deletion: "New readers observe the deletion",
-    new_reader_sees_update: "New readers observe the replacement",
-    old_reader_keeps_original: "Held reader keeps its original document set",
-    old_reader_still_searches: "Held reader continues to answer queries",
-    stale_epoch_rejected: "Stale publisher epoch is rejected",
-    rollback_restores_source: "Rollback restores authentic source generation",
+    interruption_preserves_pointer: "Killed halfway, the old list stays up",
+    new_reader_sees_deletion: "New searches don’t see the removed page",
+    new_reader_sees_update: "New searches see the changed one",
+    old_reader_keeps_original: "A search under way keeps its list",
+    old_reader_still_searches: "And it still works",
+    stale_epoch_rejected:
+      "Someone with an out-of-date copy can’t overwrite a newer one",
+    rollback_restores_source: "Going back really does go back",
   };
   $("history-content").innerHTML =
-    `<div class="history-grid"><div><h2>Recorded activation sequence</h2><ol class="timeline">${lifecycle.final_pointer.history.map((event) => `<li><h3>${escapeHtml(names[event.action] || event.action)}</h3><p>Epoch ${event.epoch} · ${escapeHtml(explanations[event.action] || "")}</p><span class="mono">${escapeHtml(event.generation)}</span></li>`).join("")}</ol><p class="footnote">Only the complete active pointer is replaced. Staged or orphaned generations are never selected automatically after a failure. This is a local filesystem atomicity demonstration, not a distributed consensus protocol.</p></div><div><h2>Executed lifecycle checks</h2><ul class="check-list">${Object.entries(
+    `<div class="two"><div class="card"><h2>What happened</h2><ol class="timeline">${lifecycle.final_pointer.history.map((event) => `<li><h3>${escapeHtml(names[event.action] || event.action)}</h3><p>${escapeHtml(explanations[event.action] || "")}</p></li>`).join("")}</ol></div><div class="card"><h2>What was checked</h2><ul class="check-list">${Object.entries(
       lifecycle.checks,
     )
       .map(
         ([key, value]) =>
-          `<li>${escapeHtml(checkNames[key] || key)}<span>${value ? "PASS" : "FAIL"}</span></li>`,
+          `<li class="${value ? "" : "bad"}">${escapeHtml(checkNames[key] || key)}${value ? "" : " (went wrong)"}</li>`,
       )
-      .join(
-        "",
-      )}</ul><p class="footnote">${escapeHtml(lifecycle.fixture_notice)}. Recorded ${escapeHtml(lifecycle.recorded_utc)}.</p></div></div>`;
+      .join("")}</ul></div></div>`;
 }
 
 function renderSource() {
@@ -326,7 +334,7 @@ function renderSource() {
     corpus = metadata.corpus,
     vectors = metadata.vectors;
   $("source-content").innerHTML =
-    `<div class="source-grid"><div><div class="source-block"><h2>Package to search document</h2><div class="data-flow"><div class="data-step"><div><b>Matching licensed catalogue packages</b><span>Official API count during the two-pass extraction</span></div><strong>${number(source.matching_source_packages)}</strong></div><div class="data-step"><div><b>Frozen package slice</b><span>First ${number(source.limit)} packages in ascending UUID order</span></div><strong>${number(source.selected_packages)}</strong></div><div class="data-step"><div><b>Language documents</b><span>${number(corpus.languages.en)} English + ${number(corpus.languages.fr)} French; no copied translations</span></div><strong>${number(corpus.documents)}</strong></div><div class="data-step"><div><b>Local E5 embeddings</b><span>384 dimensions · normalized float32 · ONNX CPU</span></div><strong>${number(vectors.documents)}</strong></div></div></div><div class="source-block"><h2>Scope and attribution</h2><p>This is a bounded slice of catalogue metadata, not a representative sample or a complete catalogue. The underlying linked datasets were not downloaded. Every accepted package carries <span class="mono">ca-ogl-lgo</span>.</p><p>Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada" target="_blank" rel="noreferrer">Open Government Licence – Canada</a>.</p><p>Query text, constrained visit limits and lifecycle changes are project-authored test fixtures. There are no human relevance labels and no measured business impact.</p></div></div><div><div class="source-block"><h2>Retrieval and integrity</h2><p>All ${source.pages.length} frozen pages matched a second complete selected-record pass, including content and order. The source count stayed unchanged. This detects observed changes during extraction; CKAN does not provide a transactional snapshot guarantee.</p><dl class="hash-list"><dt>Retrieved UTC</dt><dd>${escapeHtml(source.retrieval_started_utc)}<br>${escapeHtml(source.retrieval_finished_utc)}</dd><dt>Selected package IDs SHA-256</dt><dd>${escapeHtml(source.selected_ids_sha256)}</dd><dt>Corpus manifest SHA-256</dt><dd>${escapeHtml(vectors.corpus_manifest_sha256)}</dd><dt>Pinned E5 revision</dt><dd>${escapeHtml(vectors.revision)}</dd></dl></div><div class="source-block"><h2>What the encoder actually saw</h2><p><b>${number(vectors.token_counts.passages_truncated)} of ${number(vectors.documents)}</b> passages exceed the 128-token cap. Long descriptions are truncated after adding the <span class="mono">passage:</span> prefix. Queries use <span class="mono">query:</span>, including French.</p><p>Masked mean pooling and L2 normalization. Full-precision model, ${vectors.backend.intra_op_threads} CPU threads, ${number(vectors.backend.session_runs)} observed inference calls. Maximum vector norm error: ${vectors.maximum_norm_error.toExponential(2)}.</p><a href="https://huggingface.co/intfloat/multilingual-e5-small" target="_blank" rel="noreferrer">MIT-licensed multilingual-e5-small model card</a><p class="footnote">Raw pages, manifests, vector shards and benchmark outputs are retained in the repository. Large model weights and generated indexes are rehydratable and excluded from Git.</p></div></div></div>`;
+    `<div class="two"><div class="card"><h2>What’s in it</h2><ul class="numbers"><li><b>${number(source.matching_source_packages)}</b> datasets matched on the site</li><li><b>${number(source.selected_packages)}</b> were taken: the first ones, in order of ID</li><li><b>${number(corpus.documents)}</b> pages, because each has an English one and a French one</li></ul><p>So it’s a slice, not a representative sample.</p><p><a href="https://open.canada.ca/" target="_blank" rel="noreferrer">open.canada.ca</a></p></div><div class="card"><h2>What the model read</h2><p>A language model turns each page into ${number(vectors.dimensions)} numbers, so that pages about the same thing come out close together. It ran on an ordinary computer, with nothing sent anywhere.</p><p>It stops reading after 128 tokens, so it only saw the start of ${number(vectors.token_counts.passages_truncated)} of them.</p><p>Everything was downloaded twice, and both copies matched. Fingerprint of the list: <span class="hash">${escapeHtml(source.selected_ids_sha256)}</span></p></div></div>`;
 }
 
 async function initialize() {
@@ -348,7 +356,7 @@ async function initialize() {
           `<option value="${escapeHtml(name)}">${escapeHtml(name)} (${number(count)})</option>`,
       )
       .join("") +
-    '<option value="fixture-no-such-organization">Empty filter · controlled fixture</option>';
+    '<option value="fixture-no-such-organization">None (to test it)</option>';
   $("candidates").value = "10";
   await compare();
 }
@@ -372,8 +380,8 @@ $("trace-toggle").addEventListener("click", () => {
   $("trace").hidden = !$("trace").hidden;
   $("trace-toggle").setAttribute("aria-expanded", String(!$("trace").hidden));
   $("trace-toggle").textContent = $("trace").hidden
-    ? "View execution trace"
-    : "Hide execution trace";
+    ? "How it got there"
+    : "Hide that";
 });
 $("dialog-close").addEventListener("click", () => $("document-dialog").close());
 $("document-dialog").addEventListener("click", (event) => {

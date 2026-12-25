@@ -1,40 +1,39 @@
-# Canada Vector Search Lab
+# Warmer, colder
 
-A Java/Lucene search-engine laboratory over **12,000 real bilingual Government of Canada catalogue documents**. It compares HNSW retrieval with an independently implemented exhaustive vector ranking and a BM25 lexical baseline, then makes the differences inspectable query by query.
+Search engines, “more like this” and AI helpers all have the same problem: find the closest match out of thousands or millions, without checking them all. They play a party game. Ask a few neighbours, go to whoever’s warmest, and repeat.
 
-![Exact vector search and Lucene HNSW side by side for the same query](docs/screenshots/readme-hero.png)
+![A search hops across 6,000 dots. The page goes from ice blue to hot orange and the title melts as it gets closer](docs/images/warmer.webp)
 
-<sub>[Full screen](docs/screenshots/comparison.png)</sub>
+**Try it:** download [`warmer/index.html`](warmer/index.html) and open it. It’s one file and works offline, at 4.4 MB.
 
-## What is implemented
+Pick a question, or click any dot to find pages like it. The 6,000 dots are real descriptions of Government of Canada datasets.
 
-- **Search internals:** an instrumented Lucene query records actual HNSW collector visits, early termination and adaptive exact fallback. An independent Java float64-accumulated top-k oracle checks the same eligible document set; a separate NumPy implementation reconciles the results.
-- **Real local embeddings:** pinned MIT-licensed multilingual E5, full-precision ONNX CPU inference, four threads, explicit query/passage prefixes, masked mean pooling and normalization. The model actually encoded all 12,000 documents; weights are rehydratable, not committed.
-- **Ranking contracts:** language and department predicates, deterministic ID tie-breaking, strict and boundary-tie-aware agreement, correct `min(k, eligible)` denominators, and undefined recall for empty filters.
-- **Index lifecycle:** immutable generations, real copy-on-write Lucene updates/deletes, validated atomic activation, optimistic epochs, process locks, rollback and leased readers that keep their original generation. Fault fixtures cannot silently replace the source snapshot.
-- **Review interface:** paired ranked lists with shared-result connectors, source document inspection, BM25 comparison, filter controls, execution traces, repeated-trial plots and a recorded activation sequence.
+| Places it keeps open | Of the ten closest, found | Pages it looked at |
+| --- | --- | --- |
+| **10** | **9.6** | **178 of 6,000** |
+| 50 | 9.9 | 447 |
+| 200 | 10.0 | 1,105 |
 
-This measures **agreement with exact embedding retrieval**, not human relevance. No production traffic, production system, business uplift or distributed-scale claim is made.
+So it gets nearly the right answer by looking at 3% of the pages. The method is called HNSW, and it’s written from scratch here in Java, without a library.
 
-## Measured result
+It also doesn’t care about the language. Take any English page and look for the closest of 6,000 French ones: 90% of the time, it’s the same page, translated.
 
-The retained experiment uses 20 project-authored bilingual queries, five filter scenarios, three candidate-pool sizes and five warm repetitions: **300 cases / 1,500 measured trials**. On the unfiltered corpus:
+## The quick way and the sure way
 
-| Lucene candidate pool target | Mean strict exact top-10 agreement | Median Lucene retrieval + rerank |
-| --- | ---: | ---: |
-| 10 | 82% | 0.20 ms |
-| 50 | 98% | 0.46 ms |
-| 150 | 100% | 1.16 ms |
+The other half is a search app over all 12,000 pages, English and French. It runs the same question twice, once checking everything and once asking around with [Apache Lucene](https://lucene.apache.org/), and shows where they disagree.
 
-These are descriptive timings on one shared Windows host, excluding model inference, HTTP and artifact verification. Pool size is **not** a graph-node visit budget. A French transport query has **0/10** strict agreement at pool 10; the poor case remains in the evidence. Five separately recorded fresh-JVM trials are explicitly **not cold-storage trials**: operating-system caches were not flushed.
+![The same ten results side by side, with lines joining the ones both ways found](docs/images/search.webp)
 
-The independent NumPy oracle reconciled all 300 exact rankings, eligible counts, denominators and agreement metrics. Maximum score difference from the Java oracle was **1.33 × 10⁻¹⁵**. [Benchmark methodology](docs/RANKING.md) · [Raw trials](reports/benchmark.json) · [Independent reconciliation](reports/independent-reference.json).
+- **It shows you when it’s wrong.** With 10 places open it finds 82% of the right pages, with 50 it’s 98%, and one French question gets none of them right at first. That one’s still in there.
+- **Two programs agree on the right answer.** One in Java and a separate one in Python, on 300 searches.
+- **The list can change while people search.** A new one is built on the side, checked and swapped in all at once. Killed halfway, the old one stays up.
+- **Nothing is sent anywhere.** The language model ran on an ordinary computer.
 
-![Repeated query agreement by candidate pool](docs/screenshots/repeated-trials.png)
+![How often the quick way is right, with a dot for each question](docs/images/trials.webp)
 
-## Run locally
+## Run it
 
-Requires **Java 21** and **Python 3.13**. The review application uses committed, verified document/vector shards, so running it does **not** download model weights or call an inference API.
+You need Java 21 and Python 3.13.
 
 ```sh
 python scripts/run.py package
@@ -42,9 +41,9 @@ python scripts/run.py build
 python scripts/run.py serve --port 8841
 ```
 
-Open **http://127.0.0.1:8841**. The helper downloads checksum-pinned Maven 3.9.11 only if Maven is unavailable; the first package build resolves pinned Maven dependencies. The server launches an immutable JAR copy so a later build cannot invalidate its lazily loaded classes.
+Then open http://127.0.0.1:8841. It downloads Maven if you don’t have it.
 
-The browser offers the 20 retained evaluation queries. To encode arbitrary new text with the pinned local model:
+The app has 20 questions ready. To ask your own you need the language model, about 487 MB:
 
 ```sh
 python -m pip install -r requirements.txt
@@ -53,38 +52,29 @@ python scripts/query.py "freshwater quality monitoring" --output runtime/query.j
 python scripts/run.py search --vector-file runtime/query.json
 ```
 
-The optional model download is approximately **487 MB** including tokenizer/configuration files. No paid API or GPU is required. See [runbook](docs/RUNBOOK.md) for refresh, benchmark, verification and recovery commands.
+<details>
+<summary><b>Good to know</b></summary>
 
-## Data and model provenance
+- “Right” means closest according to the language model, not what a person would pick. Nobody judged the results by hand.
+- The pages are the first 6,000 of 36,314 in order of ID. They’re a slice, not a representative sample.
+- The model reads only the first 128 tokens, so it saw just the start of 5,059 of the 12,000 pages.
+- The dots are squashed flat to draw them. The search never uses the flat picture.
+- For the page, each number in a vector is squeezed into one byte. That changes a few of the closest matches.
+- It was timed on one computer that was already warmed up, not on a busy website.
+- More: [how it’s built](docs/ARCHITECTURE.md), [how it’s scored](docs/RANKING.md), [how to run it](docs/RUNBOOK.md), [limits](docs/LIMITS.md), [where it’s all from](docs/PROVENANCE.md).
 
-The publisher’s filtered catalogue contained **36,314 packages** at extraction. This project freezes the **first 6,000 packages in ascending UUID order**, limited to `license_id:ca-ogl-lgo`. Both original English and French title/description fields were available for all selected packages, giving **12,000 package × language documents**. It is a bounded slice, **not a representative sample or the complete catalogue**. Underlying dataset resources are not downloaded.
+</details>
 
-All 12 selected pages were fetched twice and matched in content and order with an unchanged source count. Exact compressed responses, source URLs, retrieval times, hashes and derivation manifests are included. The API does not offer a transactional snapshot guarantee.
-
-The encoder uses a deliberately bounded **128-token cap**: **5,059 of 12,000 descriptions are truncated** after the title/prefix are added. That limitation is visible in the UI and retained inference report. [Full provenance](docs/PROVENANCE.md) · [Model lock](config/model-lock.json) · [Executed model checks](reports/model-validation.json).
-
-**Contains information licensed under the Open Government Licence – Canada.** Software is MIT; publisher data and third-party model/dependency licences remain separate. [Third-party notices](THIRD_PARTY_NOTICES.md).
-
-## Verification and review evidence
+## Checking it
 
 ```sh
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 python -m pytest -q
 python scripts/run.py test
-python scripts/corpus.py verify
+node --test warmer/walk.test.js
 python scripts/reference.py reconcile
 ```
 
-The Java suite covers exact/tied/filter behavior, a real 1,200-document bilingual E5 subset, observed HNSW work, forced exact fallback, invalid vectors, updates/deletes, interrupted staging/publication, concurrent stale publishers, corruption and rollback. Python checks reconstruct the retained corpus from source pages and verify vector alignment, licences, hashes and immutable application launches. Real HTTP and browser tests exercise the running service. CI uses frozen data and vectors; it does not re-download the catalogue or run a large model.
+The party game is written in Java and again in JavaScript, and both have to take exactly the same path.
 
-[Final validation record](reports/final-validation.json) · [Architecture](docs/ARCHITECTURE.md) · [Ranking contract](docs/RANKING.md) · [Limits](docs/LIMITS.md)
-
-[Watch the actual automated browser walkthrough](docs/recordings/query-inspector-walkthrough.mp4). This is recorded local execution, not footage of manual work.
-
-| Filtered execution trace | Index publication and rollback |
-| --- | --- |
-| ![Filtered retrieval trace](docs/screenshots/filtered-trace.png) | ![Recorded index lifecycle](docs/screenshots/index-history.png) |
-
-| Corpus provenance | Mobile query comparison |
-| --- | --- |
-| ![Source and model provenance](docs/screenshots/corpus-provenance.png) | ![Responsive mobile view](docs/screenshots/mobile-comparison.png) |
+Code: [MIT](LICENSE). Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada). [The rest](THIRD_PARTY_NOTICES.md).

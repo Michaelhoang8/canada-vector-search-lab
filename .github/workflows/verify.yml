@@ -32,6 +32,8 @@ jobs:
           python scripts/corpus.py verify
           python -m pytest -q
           python scripts/reference.py reconcile
+      - name: The page walks the same way as the Java program
+        run: node --test warmer/walk.test.js
       - name: Java invariants and real E5 exact/ANN subset
         run: mvn -B verify
       - name: Rebuild full index and exercise publication failure/update/rollback

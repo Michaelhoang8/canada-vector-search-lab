@@ -13,8 +13,12 @@ public final class Main {
   public static void main(String[] args) throws Exception {
     if (args.length == 0)
       throw new IllegalArgumentException(
-          "Commands: build, benchmark, serve, lifecycle, inspect, search");
+          "Commands: build, benchmark, serve, lifecycle, inspect, search, walk");
     Path root = Path.of(".").toAbsolutePath().normalize();
+    if (args[0].equals("walk")) {
+      SmallWorld.write(root);
+      return;
+    }
     try (var generations = new Generations(root.resolve("runtime"))) {
       switch (args[0]) {
         case "build" -> {

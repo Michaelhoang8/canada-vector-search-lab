@@ -177,6 +177,22 @@ final class Server {
           }
           respond(exchange, 200, report);
         }
+        case "/warmer" -> {
+          // One file with its own script, style, fonts and data, and nothing from anywhere else.
+          send(
+              exchange,
+              200,
+              Files.readAllBytes(root.resolve("warmer/index.html")),
+              "text/html; charset=utf-8",
+              "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline';"
+                  + " font-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+        }
+        case "/Crisis.woff2", "/Onest.woff2" ->
+            send(
+                exchange,
+                200,
+                Files.readAllBytes(root.resolve("warmer/page").resolve(path.substring(1))),
+                "font/woff2");
         case "/", "/app.js", "/style.css" -> {
           String file = path.equals("/") ? "index.html" : path.substring(1);
           String type =
@@ -213,15 +229,22 @@ final class Server {
 
   private static void send(HttpExchange exchange, int code, byte[] bytes, String type)
       throws IOException {
+    send(
+        exchange,
+        code,
+        bytes,
+        type,
+        "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;"
+            + " object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
+  }
+
+  private static void send(
+      HttpExchange exchange, int code, byte[] bytes, String type, String policy)
+      throws IOException {
     exchange.getResponseHeaders().set("Content-Type", type);
     exchange.getResponseHeaders().set("Cache-Control", "no-store");
     exchange.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
-    exchange
-        .getResponseHeaders()
-        .set(
-            "Content-Security-Policy",
-            "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;"
-                + " object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
+    exchange.getResponseHeaders().set("Content-Security-Policy", policy);
     exchange.sendResponseHeaders(code, bytes.length);
     exchange.getResponseBody().write(bytes);
   }

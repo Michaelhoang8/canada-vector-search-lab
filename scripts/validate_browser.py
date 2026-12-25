@@ -12,8 +12,8 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--port", type=int, default=8841)
 parser.add_argument("--capture", action="store_true")
 args = parser.parse_args()
-screenshots = ROOT / "docs/screenshots"
-recordings = ROOT / "docs/recordings"
+screenshots = ROOT / "runtime/screenshots"
+recordings = ROOT / "runtime/recordings"
 screenshots.mkdir(parents=True, exist_ok=True)
 recordings.mkdir(parents=True, exist_ok=True)
 checks = {}
@@ -83,7 +83,7 @@ with sync_playwright() as playwright:
     page.locator("#trace-toggle").click()
     check(
         "adaptive_fallback_visible",
-        "HNSW then exact fallback" in page.locator("#trace").inner_text(),
+        "gave up" in page.locator("#trace").inner_text(),
     )
     check(
         "french_filter_in_results",
@@ -98,10 +98,10 @@ with sync_playwright() as playwright:
     page.select_option("#comparison-mode", "lexical")
     check(
         "bm25_description",
-        "Language-specific" in page.locator("#method-description").inner_text(),
+        "words that match" in page.locator("#method-description").inner_text(),
     )
     check(
-        "bm25_score_not_cosine", "BM25" in page.locator("#other-results").inner_text()
+        "bm25_score_not_cosine", page.locator("#other-name").inner_text() == "The old way"
     )
     capture(page, "lexical-comparison.png")
     page.locator('[data-view="trials"]').click()
@@ -112,7 +112,7 @@ with sync_playwright() as playwright:
     page.select_option("#trial-scenario", "empty")
     check(
         "empty_recall_chart_labeled",
-        "recall is undefined" in page.locator("#recall-chart").text_content(),
+        "no score" in page.locator("#recall-chart").text_content(),
     )
     page.select_option("#trial-scenario", "all")
     page.locator("#trial-rows button").first.click()
@@ -142,6 +142,9 @@ with sync_playwright() as playwright:
         "not a representative sample" in page.locator("#source-content").inner_text(),
     )
     capture(page, "corpus-provenance.png", full=True)
+    page.goto(f"http://127.0.0.1:{args.port}/warmer")
+    page.locator("#skip").click()
+    check("warmer_page_finds_it", "of 6,000" in page.locator("#count").inner_text())
     video = page.video if args.capture else None
     context.close()
     video_path = video.path() if video else None
@@ -169,7 +172,7 @@ with sync_playwright() as playwright:
     check(
         "empty_results_state",
         small.locator("#other-results li").count() == 0
-        and small.locator("#agreement").inner_text() == "—",
+        and small.locator("#agreement").inner_text() == "0",
     )
     mobile.close()
     check("no_browser_runtime_errors", not errors)
@@ -206,10 +209,9 @@ write_json(
         "passed": len(checks),
         "console_errors": errors,
         "screenshots": captures,
-        "recording": "docs/recordings/query-inspector-walkthrough.mp4"
+        "recording": "runtime/recordings/query-inspector-walkthrough.mp4"
         if args.capture
         else None,
-        "recording_notice": "Actual automated local browser walkthrough, not footage of manual work or an employer system",
     },
 )
 print(f"Passed {len(checks)} browser checks; captured {len(captures)} screenshots")

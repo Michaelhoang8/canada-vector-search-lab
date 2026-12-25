@@ -37,13 +37,13 @@ python scripts/verify_service.py
 
 On Windows the browser test uses installed Microsoft Edge by default. Set `BROWSER_CHANNEL=chromium` to use Playwright Chromium instead. On Linux the default is Chromium; CI installs its required system packages on Ubuntu 24.04. `verify_service.py` owns its child server and stops it on success or failure. Stop any separately running server on port 8841 first.
 
-To capture actual screenshots and an MP4 walkthrough, install FFmpeg on PATH and run:
+To save screenshots and a recording, install FFmpeg on PATH and run:
 
 ```sh
 python scripts/verify_service.py --capture
 ```
 
-Screenshots go to `docs/screenshots/`, recording to `docs/recordings/`. The recording is an automated local test, not proof of manual work. Browser checks use reduced motion and wait for completed rendering.
+They go to `runtime/screenshots` and `runtime/recordings`. Browser checks use reduced motion and wait for completed rendering.
 
 ## Reproduce the benchmark
 
@@ -103,3 +103,14 @@ python scripts/run.py lifecycle
 If the active manifest or artifact is corrupt, startup/activation fails closed. Restore verified artifacts or rebuild from retained inputs; do not edit the active pointer to guess at a fallback. Rollback validates the prior target and uses an optimistic epoch; a corrupt target or stale epoch cannot replace the current pointer.
 
 The local filesystem must support atomic moves within the runtime volume. Pointer-file flushing is used, but this experiment does not establish resilience to arbitrary power loss, network-filesystem semantics or multi-host coordination. Runtime files are assumed immutable after publication; see the integrity boundary in the architecture document.
+
+## The warmer, colder page
+
+```sh
+python -m pip install scikit-learn
+python -m warmer.prepare
+python scripts/run.py walk
+node warmer/build.mjs
+```
+
+The first command that runs here takes about 40 seconds and only needs doing if the pages change. It writes `warmer/points.bin` and `warmer/pages.json`. `walk` builds the neighbours in Java and scores them, and the last line packs the page.

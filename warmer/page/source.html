@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warmer, colder</title>
+<style>
+@font-face{font-family:Crisis;src:url(data:font/woff2;base64,@@SHOW@@)}
+@font-face{font-family:Onest;src:url(data:font/woff2;base64,@@TEXT@@);font-weight:100 900}
+:root{--ink:#16213d;--heat:#cfe7f8}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:450 18px/1.55 Onest,sans-serif;overflow-x:hidden}
+h1,h2{font-family:Crisis,sans-serif;font-weight:400;line-height:1.08;margin:0}
+h1{font-size:clamp(38px,7.4vw,92px);font-variation-settings:"YEAR" var(--year,1979);margin-left:-.03em}
+h2{font-size:clamp(25px,4vw,52px);font-variation-settings:"YEAR" 1979}
+p{margin:12px 0 0;max-width:62ch}
+section{padding:52px max(18px,calc(50vw - 580px))}
+#top{background:var(--heat);padding-top:30px;padding-bottom:40px;transition:background .25s}
+#ask{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center;margin-top:20px}
+label{font-weight:700}
+select{font:600 17px Onest,sans-serif;color:var(--ink);background:#fff;border:0;border-radius:10px;padding:12px 14px;max-width:min(100%,560px);cursor:pointer}
+button{font:700 17px/1 Onest,sans-serif;color:#fff;background:var(--ink);border:0;border-radius:10px;padding:15px 22px;cursor:pointer}
+button.plain{background:#fff;color:var(--ink)}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+#board{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:28px;margin-top:20px;align-items:start}
+#map{width:100%;aspect-ratio:1.28;display:block;background:#fff;border-radius:18px;cursor:pointer}
+#feel{font:400 clamp(22px,2.6vw,34px)/1.12 Crisis,sans-serif;min-height:2.3em;font-variation-settings:"YEAR" 1979}
+#count{font-size:20px;font-weight:700;margin-top:14px}
+#found{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:7px}
+#found li{line-height:1.35;font-size:17px;display:grid;grid-template-columns:16px 1fr;gap:10px;align-items:baseline}
+#found li::before{content:"";width:13px;height:13px;border-radius:50%;background:var(--c);border:2px solid var(--ink)}
+a{color:inherit;text-underline-offset:3px}
+.cold{background:#e4f1fb}
+.hot{background:#ff5a36;color:#16213d}
+input[type=range]{appearance:none;width:100%;max-width:760px;height:44px;background:none;margin:14px 0 0;display:block;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:16px;border-radius:9px;background:linear-gradient(90deg,#a9d4f1,#ffd3c4 55%,#ff4b22)}
+input[type=range]::-moz-range-track{height:16px;border-radius:9px;background:linear-gradient(90deg,#a9d4f1,#ffd3c4 55%,#ff4b22)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:34px;height:34px;margin-top:-9px;border-radius:50%;background:var(--ink);border:5px solid #fff}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--ink);border:5px solid #fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px 50px;margin-top:20px;max-width:900px}
+.two b{font:400 clamp(30px,5vw,64px)/1.05 Crisis,sans-serif;display:block;font-variation-settings:"YEAR" 1979}
+.two span{display:block;font-weight:600}
+#pair{margin-top:22px;display:grid;gap:8px;max-width:900px}
+ul.uses{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:12px;max-width:68ch}
+small{display:block;font-size:15.5px;max-width:78ch;margin-top:26px}
+@media(max-width:800px){#board{grid-template-columns:minmax(0,1fr);gap:16px}section{padding-block:36px}#feel{min-height:1.2em}select{width:100%}#map{width:calc(100% + 16px);margin-left:-8px;border-radius:12px}.two{gap:14px 20px}}
+@media(prefers-reduced-motion:reduce){#top{transition:none}}
+</style>
+<main>
+<section id="top">
+<h1>Warmer, colder</h1>
+<p>Somewhere in here is the government page that best answers your question. There are 6,000, and checking them all is slow. So play the party game instead: ask a few neighbours, and go to whoever’s warmest.</p>
+<div id="ask"><label for="question">Look for</label><select id="question"></select><button id="go">Go</button><button id="skip" class="plain">Skip to the end</button></div>
+<div id="board"><canvas id="map" role="img" aria-label="6,000 dots, one for each page, with similar pages close together. The search draws its way across."></canvas>
+<div><div id="feel" aria-live="polite"></div><p id="count"></p><ol id="found"></ol></div></div>
+</section>
+<section class="cold">
+<h2>Don’t stop at the first warm spot</h2>
+<p>It can feel warm and still be the wrong place. So the search keeps a few other places open, in case. The more it keeps, the more it finds, and the more it has to ask.</p>
+<label for="width" id="open" style="display:block;margin-top:20px"></label>
+<input id="width" type="range" min="0" step="1" value="0">
+<div class="two"><div><b id="right"></b><span>of the ten closest pages found, on average</span></div><div><b id="asked"></b><span>pages looked at, out of 6,000</span></div></div>
+<p id="worth"></p>
+</section>
+<section class="hot">
+<h2>Any language will do</h2>
+<p id="twins"></p>
+<p>So you can ask in French and find it in English. Here’s the same question, asked both ways.</p>
+<div id="pair"></div>
+</section>
+<section>
+<h2>Where this gets used</h2>
+<ul class="uses">
+<li><b>Search that knows what you mean.</b> Looking for “forest fires” and finding “burned areas”.</li>
+<li><b>“More like this”.</b> Songs, films, products and faces, picked from millions in the blink of an eye.</li>
+<li><b>AI that looks things up first.</b> It finds the right page this way, then reads it before it answers.</li>
+</ul>
+<small id="notes"></small>
+</section>
+</main>
+<script id="points" type="text/plain">@@POINTS@@</script>
+<script id="data" type="application/json">@@DATA@@</script>
+<script type="module">
+@@CODE@@
+</script>
+</html>

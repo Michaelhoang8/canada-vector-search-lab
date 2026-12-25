@@ -10,4 +10,4 @@
 - **Integrity:** SHA-256 identifies retained content and detects accidental corruption at defined boundaries; it is not a signature. Runtime generation files are trusted to remain immutable after publication. Hashes are verified on open/activation, and manifests on each acquisition; whole indexes are not continuously rehashed.
 - **Publication:** same-volume atomic filesystem moves and advisory process locks, not distributed consensus. No general power-loss durability guarantee, automatic garbage collection or multi-host support.
 - **UI scope:** a local fixture-query inspector with optional CLI encoding of new text. No hosted public deployment, authentication, rate limiting, or general inference API is provided. The server binds to loopback only.
-- **Evidence:** screenshots and recording are actual automated local executions. Deliberate faults/edits and synthetic adversarial test vectors are labeled; no fabricated work history or manual-work claim is made.
+- **Pictures:** `docs/images` shows the recorded benchmark. Deliberate faults, edits and synthetic test vectors are labelled where they appear.
